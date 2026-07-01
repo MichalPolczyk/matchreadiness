@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dyspozycja startowa — pokaz na naszych danych</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chalk:#EEF1EA; --surface:#FAFBF7; --surface-2:#F2F4EC;
+  --ink:#16211B; --muted:#5B6A61; --faint:#8A968D;
+  --line:#DCE2D6; --line-strong:#C7D0BE;
+  --pitch:#1B5E3F; --pitch-deep:#123f2b; --pitch-bright:#2E9E6B;
+  --good:#2E9E6B; --mid:#C79A3A; --low:#C24B36; --ctx:#3E6E8E;
+  --shadow:0 1px 2px rgba(18,33,26,.05),0 8px 30px rgba(18,33,26,.06);
+  --r:14px; --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--chalk);color:var(--ink);font-family:var(--body);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:600;line-height:1.12;margin:0}
+p{margin:0 0 1em}
+a{color:var(--pitch)}
+button{font-family:var(--body);cursor:pointer}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:14px 26px;background:rgba(238,241,234,.82);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--disp);font-weight:700;
+  letter-spacing:-.01em;font-size:17px;cursor:pointer;color:var(--ink)}
+.brand .glyph{width:30px;height:30px;border-radius:8px;background:var(--pitch);position:relative;flex:0 0 auto}
+.brand .glyph::before,.brand .glyph::after{content:"";position:absolute;background:var(--pitch-bright)}
+.brand .glyph::before{left:50%;top:5px;bottom:5px;width:1.5px;transform:translateX(-50%);opacity:.55}
+.brand .glyph::after{left:50%;top:50%;width:9px;height:9px;border:1.5px solid var(--pitch-bright);
+  border-radius:50%;transform:translate(-50%,-50%);opacity:.75}
+.nav{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+  padding:9px 16px;border-radius:10px;font-weight:500;font-size:14.5px;transition:.15s}
+.btn:hover{border-color:var(--pitch);color:var(--pitch)}
+.btn.primary{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.btn.primary:hover{background:var(--pitch-deep);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 26px}
+.demo-strip{background:var(--pitch-deep);color:#dff0e6;font-size:13px;text-align:center;
+  padding:8px 16px;font-family:var(--mono);letter-spacing:.02em}
+.demo-strip b{color:#fff}
+
+.hero{padding:66px 0 44px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--pitch);margin-bottom:20px}
+.hero h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.025em;font-weight:700}
+.hero h1 .strike{position:relative;color:var(--faint);white-space:nowrap}
+.hero h1 .strike::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:3px;
+  background:var(--low);transform:rotate(-1.5deg)}
+.hero .lead{font-size:clamp(17px,2.1vw,21px);color:var(--muted);max-width:640px;margin:26px 0 32px}
+.hero .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+
+.blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 8px}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 18px 20px;box-shadow:var(--shadow)}
+.block .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--pitch);
+  font-weight:600;margin-bottom:10px}
+.block h3{font-size:17px;margin-bottom:6px;letter-spacing:-.01em}
+.block p{font-size:13.5px;color:var(--muted);margin:0}
+.block.ctx .tag{color:var(--ctx)}
+
+.section{padding:52px 0;border-top:1px solid var(--line)}
+.section h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.02em;margin-bottom:14px}
+.section .sub{color:var(--muted);max-width:660px;margin-bottom:30px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.step .n{font-family:var(--mono);font-size:13px;color:var(--pitch);font-weight:600;margin-bottom:8px}
+.step h4{font-size:16px;margin-bottom:6px}
+.step p{font-size:14px;color:var(--muted);margin:0}
+.formula{font-family:var(--mono);background:var(--pitch-deep);color:#dff0e6;padding:14px 18px;
+  border-radius:10px;font-size:14.5px;display:inline-block;margin:6px 0}
+.callout{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--pitch);
+  border-radius:10px;padding:16px 18px;color:var(--muted);font-size:14.5px;margin-top:22px}
+.footer{padding:38px 0 60px;color:var(--faint);font-size:13.5px;border-top:1px solid var(--line)}
+
+.view{display:none}
+.view.on{display:block}
+.workspace{display:grid;grid-template-columns:230px 1fr 340px;min-height:calc(100vh - 61px)}
+.rail{border-right:1px solid var(--line);padding:22px 16px;background:var(--surface)}
+.rail .rail-h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin:0 8px 12px}
+.navstep{display:flex;align-items:center;gap:11px;padding:10px;border-radius:9px;cursor:pointer;
+  color:var(--muted);font-size:14.5px;font-weight:500;transition:.12s}
+.navstep:hover{background:var(--surface-2);color:var(--ink)}
+.navstep.active{background:var(--pitch);color:#fff}
+.navstep .dot{width:22px;height:22px;border-radius:6px;background:var(--surface-2);display:grid;
+  place-items:center;font-family:var(--mono);font-size:12px;color:var(--muted);flex:0 0 auto}
+.navstep.active .dot{background:rgba(255,255,255,.2);color:#fff}
+.rail-tools{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px}
+
+.panel{padding:26px 34px 40px;overflow-y:auto;max-height:calc(100vh - 61px)}
+.demobar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:22px}
+.demobar .tagd{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--pitch);font-weight:600;background:var(--surface-2);padding:5px 10px;border-radius:7px}
+.demobar .sel{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
+.demobar select{padding:7px 10px}
+.demobar .spacer{flex:1}
+
+.p-head{margin-bottom:6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.p-head h2{font-size:23px;letter-spacing:-.02em}
+.p-head .code{font-family:var(--mono);font-size:12px;color:#fff;background:var(--pitch);
+  padding:3px 9px;border-radius:6px;font-weight:600}
+.p-desc{color:var(--muted);font-size:14.5px;max-width:640px;margin-bottom:24px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:22px;margin-bottom:20px;box-shadow:var(--shadow)}
+.c-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.c-head h3{font-size:16.5px}
+.c-note{font-size:13px;color:var(--muted);margin-bottom:16px}
+
+.grid-cats{display:flex;flex-direction:column;gap:14px}
+.catrow{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr auto;gap:12px;align-items:end}
+.catrow.head{align-items:center}
+.catrow .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line-strong);
+  border-radius:8px;font-family:var(--body);font-size:14.5px;color:var(--ink);background:#fff;transition:.12s}
+input.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:none;border-color:var(--pitch);box-shadow:0 0 0 3px rgba(27,94,63,.12)}
+.rov{padding:9px 11px;border:1px dashed var(--line-strong);border-radius:8px;background:var(--surface-2);
+  color:var(--ink);font-size:14.5px;min-height:38px;display:flex;align-items:center}
+.rov.name{font-weight:600}
+.scorepill{font-family:var(--mono);font-weight:600;font-size:15px;min-width:52px;text-align:center;
+  padding:8px 6px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
+
+.evalrow{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:center;margin-bottom:10px}
+.slider-row{display:flex;align-items:center;gap:14px;margin:14px 0}
+.slider-row label{font-size:13.5px;color:var(--muted);min-width:210px}
+input[type=range]{flex:1;accent-color:var(--pitch)}
+.slider-row .v{font-family:var(--mono);min-width:34px;text-align:right;font-weight:600}
+
+.weights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lockcard{background:var(--surface-2);border:1px solid var(--line-strong);border-left:3px solid var(--pitch);
+  border-radius:11px;padding:16px 18px;margin-top:16px}
+.lockcard h4{font-size:14.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.lockcard .lock{font-size:12px}
+.lockcard p{font-size:13.5px;color:var(--muted);margin:0}
+.lockcard .cta{margin-top:12px}
+
+.results{border-left:1px solid var(--line);background:var(--surface);padding:26px 22px;overflow-y:auto;
+  max-height:calc(100vh - 61px);position:sticky;top:61px}
+.results h3{font-size:13px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:18px}
+.dispbig{text-align:center;margin-bottom:8px}
+.dispbig .val{font-family:var(--disp);font-weight:700;font-size:58px;line-height:1;letter-spacing:-.03em}
+.dispbig .lbl{font-size:12.5px;color:var(--muted);margin-top:4px}
+.dispbig .max{color:var(--faint);font-size:.5em;font-weight:500}
+.meter{margin:16px 0}
+.meter .m-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.meter .m-top .name{font-weight:600}
+.meter .m-top .sc{font-family:var(--mono);font-weight:600}
+.track{position:relative;height:10px;background:var(--surface-2);border-radius:6px;border:1px solid var(--line)}
+.track .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--line-strong)}
+.track .fill{position:absolute;top:0;bottom:0;border-radius:5px;transition:.25s}
+.meter.ctx .track{background:#eef2f5;border-color:#d6e0e7}
+.meter .m-sub{font-size:11.5px;color:var(--faint);margin-top:4px}
+.divider{height:1px;background:var(--line);margin:20px 0}
+.interp{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:15px 16px}
+.interp .driver{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:6px;margin-bottom:9px}
+.interp p{font-size:13.5px;color:var(--ink);margin:0;line-height:1.5}
+.ctxread{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+.atable{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.atable th{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-strong)}
+.atable td{padding:8px;border-bottom:1px solid var(--line)}
+.atable td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.atable tr:last-child td{border-bottom:none}
+.filterbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.filterbar .sel{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);
+  color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:100}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:1100px){
+  .workspace{grid-template-columns:1fr;min-height:0}
+  .rail{border-right:none;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .rail .rail-h{width:100%}
+  .navstep{flex:1 1 130px}
+  .rail-tools{width:100%;flex-direction:row;flex-wrap:wrap;margin-top:10px;padding-top:14px}
+  .results{position:static;border-left:none;border-top:1px solid var(--line);max-height:none}
+  .panel{max-height:none}
+}
+@media(max-width:760px){
+  .blocks{grid-template-columns:repeat(2,1fr)}
+  .catrow{grid-template-columns:1fr 1fr}
+  .catrow .lbl{display:none}
+  .weights{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand" onclick="showLanding()"><span class="glyph"></span> Dyspozycja&nbsp;startowa</div>
+  <div class="nav">
+    <button class="btn ghost" onclick="showLanding()">Jak to działa</button>
+    <button class="btn ghost" onclick="showAnaliza()">Analiza</button>
+    <button class="btn primary" onclick="showEngine()">Zobacz demo</button>
+  </div>
+</div>
+
+<!-- ============ LANDING ============ -->
+<main id="landing">
+  <div class="demo-strip">Wersja demonstracyjna. Pracuje na <b>naszym przykładowym składzie</b> i <b>naszej konfiguracji modelu</b>. Zmiany ustawień pod Wasz klub uzgadniamy kontaktem.</div>
+  <section class="hero wrap">
+    <div class="eyebrow">Model oceny formy meczowej</div>
+    <h1>Zawodnik nie jest po prostu <span class="strike">„w formie"</span> albo <span class="strike">„poza formą".</span></h1>
+    <p class="lead">To narzędzie zamienia jedno ogólne wrażenie w cztery czytelne wymiary i wiąże je z tygodniem treningowym, który poprzedził mecz. Poniżej pokaz na naszych danych, żebyś od razu zobaczył, jak to działa.</p>
+    <div class="cta-row">
+      <button class="btn primary" onclick="showEngine()">Zobacz na naszych danych</button>
+      <button class="btn" onclick="document.getElementById('how').scrollIntoView()">Jak liczymy</button>
+    </div>
+    <div class="blocks">
+      <div class="block"><div class="tag">SUB</div><h3>Ocena sztabu</h3><p>Nota trenerów i analityków. Doświadczone oko widzi to, czego liczby nie łapią.</p></div>
+      <div class="block"><div class="tag">KIN</div><h3>Praca ruchowa</h3><p>Bieg na wysokiej intensywności, sprinty i najbardziej wymagające fragmenty meczu.</p></div>
+      <div class="block"><div class="tag">TT</div><h3>Technika i taktyka</h3><p>Jakość udziału w grze zespołu, dobrana do pozycji i roli zawodnika.</p></div>
+      <div class="block ctx"><div class="tag">KON</div><h3>Kontekst meczu</h3><p>Trudność warunków. Ten sam występ znaczy co innego z mocnym i ze słabym rywalem.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>Po co to trenerowi</h2>
+      <p class="sub">Łatwo rozpoznać zawodnika, który wyraźnie odstaje w dół, albo takiego, który dominuje w każdym elemencie. Trudność zaczyna się w środku, gdzie znajduje się większość meczów. Model nie zastępuje analizy. Porządkuje dane, które klub i tak zbiera, i pokazuje, gdzie leży przyczyna.</p>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h4>Profil zawodnika</h4><p>Dla każdej kategorii jego wartość typowa i naturalne rozproszenie wyników. To jego prywatna skala.</p></div>
+        <div class="step"><div class="n">02</div><h4>Dane z meczu</h4><p>Wartości z tego spotkania odnoszą się do profilu, nie do średniej ligi. Każda kategoria dostaje ocenę 0–10.</p></div>
+        <div class="step"><div class="n">03</div><h4>Ocena i kontekst</h4><p>Nota sztabu i trudność meczu. Kontekst nie zmienia liczby, tylko nadaje jej sens.</p></div>
+        <div class="step"><div class="n">04</div><h4>Odczyt dyspozycji</h4><p>Nie „był gotowy albo nie". Rozbicie na bloki i podpowiedź, który z nich zaważył.</p></div>
+      </div>
+      <div class="callout"><strong>Środek skali to 5, czyli mecz typowy dla tego zawodnika.</strong> Wynik poniżej oznacza występ słabszy od jego własnej normy, powyżej ponadstandardowy.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Od pojedynczego meczu do wzorca</h2>
+      <p class="sub">Przy każdym meczu zapisujemy cechy poprzedzającego mikrocyklu, a baza rośnie z kolejnymi spotkaniami. Nasz zbiór demonstracyjny obejmuje przykładowy skład przez dwa sezony, więc od razu widać, po jakim typie tygodnia częściej pojawia się wysoka, a po jakim obniżona dyspozycja. System nie kasuje danych. Po trzech latach masz dane z trzech lat.</p>
+      <div><span class="formula">D_meczowe = f(cechy_mikrocyklu)</span></div>
+      <div class="steps" style="margin-top:26px">
+        <div class="step"><div class="n">Poziom 1</div><h4>Mapa warunków</h4><p>Średni profil mikrocyklu w meczach dobrych, przeciętnych i słabych.</p></div>
+        <div class="step"><div class="n">Poziom 2</div><h4>Powiązania</h4><p>Które cechy tygodnia najsilniej wiążą się ze zmianą dyspozycji.</p></div>
+        <div class="step"><div class="n">Poziom 3</div><h4>Przypadki</h4><p>Mecze o obniżonej dyspozycji zestawione z poprzedzającymi mikrocyklami.</p></div>
+      </div>
+      <div class="callout">Regresja wieloraka, modele mieszane i uczenie maszynowe wymagają większych, dobrze uporządkowanych zbiorów. Przy danych z jednego klubu łatwo o dopasowanie do szumu, dlatego narzędzie porządkuje zbieranie danych i daje szybką orientację, a pełne modelowanie eksportujesz jednym plikiem do R lub Pythona.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>To jest pokaz. Wersja dla Waszego klubu to rozmowa</h2>
+      <p class="sub">W tej wersji chodzimy po naszych danych i naszej konfiguracji modelu. Możesz swobodnie zmieniać dane meczowe wybranego zawodnika i patrzeć, jak dyspozycja reaguje na żywo. Kategorie, wagi, granica odchylenia i trwała, wieloletnia baza klubu są ustawione przez nas i opisane jako „nasza konfiguracja". Dostosowanie ich pod Waszą pozycję, model gry i system monitoringu obciążeń robimy wspólnie.</p>
+      <div class="cta-row">
+        <button class="btn primary" onclick="showEngine()">Wejdź do demo</button>
+        <button class="btn" id="contactLandingBtn">Skontaktuj się w sprawie wdrożenia</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer wrap">Silnik liczy wszystko lokalnie w Twojej przeglądarce. Dane demonstracyjne są takie same przy każdym wejściu.</div>
+</main>
+
+<!-- ============ ENGINE ============ -->
+<div class="view" id="engine">
+  <div class="workspace">
+    <nav class="rail">
+      <div class="rail-h">Kroki</div>
+      <div class="navstep active" data-step="profil" onclick="goStep('profil')"><span class="dot">1</span> Profil zawodnika</div>
+      <div class="navstep" data-step="mecz" onclick="goStep('mecz')"><span class="dot">2</span> Dane meczowe</div>
+      <div class="navstep" data-step="sztab" onclick="goStep('sztab')"><span class="dot">3</span> Ocena sztabu</div>
+      <div class="navstep" data-step="kontekst" onclick="goStep('kontekst')"><span class="dot">4</span> Kontekst meczu</div>
+      <div class="navstep" data-step="mikrocykl" onclick="goStep('mikrocykl')"><span class="dot">5</span> Mikrocykl</div>
+      <div class="navstep" data-step="wagi" onclick="goStep('wagi')"><span class="dot">6</span> Konfiguracja</div>
+      <div class="rail-tools">
+        <button class="btn sm" onclick="showAnaliza()">Analiza mikrocyklu</button>
+        <button class="btn sm" onclick="resetSandbox()">Reset naszego meczu</button>
+        <button class="btn sm" onclick="printReport()">Raport meczowy</button>
+      </div>
+    </nav>
+    <section class="panel" id="panel"></section>
+    <aside class="results" id="results"></aside>
+  </div>
+</div>
+
+<!-- ============ ANALIZA ============ -->
+<div class="view" id="analiza">
+  <div class="panel" id="analizaPanel" style="max-width:1080px;margin:0 auto;max-height:none"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ======================================================================
+   KONFIGURACJA POKAZU  — parametry wybrane przez nas
+   ====================================================================== */
+const SUPPORT_EMAIL = "support@twoja-domena.pl";   // <- podmień na swój adres
+const Z_GR = 2;                                    // granica odchylenia (SD)
+const SEASONS = ["2023/24","2024/25"];
+const N_PER_SEASON = 15;
+
+/* nasze domyślne wagi wewnątrz KIN zależnie od pozycji (reszta wag równa) */
+const POS_KIN_WEIGHTS = { "ŚP":[1/3,1/3,1/3], "BP":[0.30,0.40,0.30], "NAP":[0.30,0.35,0.35] };
+const EVALUATORS = ["Trener główny","Asystent","Analityk","Dyrektor sportowy"];
+
+/* przykładowy skład: profil per sezon (Xref, SD). ŚP i pozostałe dobrane pod pozycję. */
+const ROSTER = [
+  { id:"wisniewski", name:"M. Wiśniewski", pos:"ŚP",
+    profiles:{
+      "2023/24":{ kin:[["HSR (m)",510,90],["Sprinty (liczba)",4,2],["MDP 2-min A+D",19,5]],
+                  tt:[["Skuteczność podań",39,6],["Asekuracja strefy centralnej",15,4],["Podania prostopadłe",7,3]] },
+      "2024/25":{ kin:[["HSR (m)",560,90],["Sprinty (liczba)",5,2],["MDP 2-min A+D",21,5]],
+                  tt:[["Skuteczność podań",42,6],["Asekuracja strefy centralnej",16,4],["Podania prostopadłe",8,3]] } } },
+  { id:"adamski", name:"K. Adamski", pos:"BP",
+    profiles:{
+      "2023/24":{ kin:[["HSR (m)",720,110],["Sprinty (liczba)",9,3],["MDP 2-min A+D",26,6]],
+                  tt:[["Dośrodkowania celne",4,2],["Wejścia w pole karne",5,2],["Pojedynki 1v1 w ataku",6,3]] },
+      "2024/25":{ kin:[["HSR (m)",735,110],["Sprinty (liczba)",9,3],["MDP 2-min A+D",27,6]],
+                  tt:[["Dośrodkowania celne",4,2],["Wejścia w pole karne",6,2],["Pojedynki 1v1 w ataku",6,3]] } } },
+  { id:"gorski", name:"T. Górski", pos:"NAP",
+    profiles:{
+      "2023/24":{ kin:[["HSR (m)",470,85],["Sprinty (liczba)",7,3],["MDP 2-min A+D",22,6]],
+                  tt:[["Strzały celne",2,1.3],["Skuteczność w polu karnym",3,1.6],["Utrzymanie piłki",8,3]] },
+      "2024/25":{ kin:[["HSR (m)",485,85],["Sprinty (liczba)",7,3],["MDP 2-min A+D",23,6]],
+                  tt:[["Strzały celne",2,1.3],["Skuteczność w polu karnym",3,1.6],["Utrzymanie piłki",9,3]] } } }
+];
+
+/* ======================================================================
+   MATEMATYKA MODELU
+   ====================================================================== */
+function catScore(c, z_gr){
+  const sd=Number(c.sd);
+  if(!isFinite(sd)||sd<=0) return {score:5, degenerate:true};
+  const z=(Number(c.xmecz)-Number(c.xref))/sd;
+  return {score:Math.max(0,Math.min(10, 5+(z/z_gr)*5)), degenerate:false};
+}
+function norm(a){ const s=a.reduce((x,y)=>x+Number(y),0); return s<=0?a.map(()=>1/a.length):a.map(x=>Number(x)/s); }
+function weighted(v,w){ const wn=norm(w); return v.reduce((a,s,i)=>a+s*wn[i],0); }
+function mean(a){ return a.length? a.reduce((x,y)=>x+y,0)/a.length : 0; }
+
+function compute(st){
+  st=st||S;
+  const z_gr=st.z_gr||Z_GR;
+  const kinS=st.kin.map(c=>catScore(c,z_gr).score);
+  const ttS =st.tt.map(c=>catScore(c,z_gr).score);
+  const KIN=weighted(kinS, st.weights.a);
+  const TT =weighted(ttS,  st.weights.b);
+  const SUB=mean(st.sub.map(e=>Number(e.score)||0));
+  const KON=weighted([st.kon.przeciwnik,st.kon.warunki,st.kon.stawka], st.weights.c);
+  const D  =weighted([SUB,KIN,TT], st.weights.u);
+  return {KIN,TT,SUB,KON,D,kinS,ttS};
+}
+function interpret(r){
+  const {SUB,KIN,TT,KON}=r, lo=4.5, hi=5.5, hard=KON>6.5, easy=KON<4;
+  let driver,color,text;
+  if(SUB<=lo&&KIN<=lo&&TT<=lo&&!hard){ driver="Wszystkie bloki w dół"; color="var(--low)";
+    text="Ocena sztabu, praca ruchowa i jakość działań układają się w tym samym kierunku. Przy takim kontekście najbardziej prawdopodobna jest rzeczywiście niska dyspozycja startowa. To sytuacja najczytelniejsza diagnostycznie."; }
+  else if(KIN<=lo&&TT>=hi&&SUB>=hi&&easy){ driver="KIN niski, jakość zachowana"; color="var(--mid)";
+    text="Niższy wolumen pracy przy dobrej jakości działań i wysokiej ocenie sztabu, w sprzyjającym kontekście, wskazuje raczej na dopasowanie zachowania do wymagań meczu niż na obniżoną formę."; }
+  else if(KIN>=hi&&TT<=lo&&SUB<=lo){ driver="KIN wysoki, jakość niska"; color="var(--mid)";
+    text="Wysoka praca biegowa nie przełożyła się na jakość działań boiskowych. Warto sprawdzić decyzyjność, aspekty taktyczne, obciążenie poznawcze albo regulację emocji. Duża praca nie jest jeszcze synonimem dobrej dyspozycji."; }
+  else{
+    const d=[["Ocena sztabu",SUB],["Praca ruchowa",KIN],["Technika i taktyka",TT]]
+      .map(([n,v])=>[n,v-5]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+    driver=d[0]+" "+(d[1]>=0?"↑":"↓"); color=d[1]>=0?"var(--good)":"var(--mid)";
+    text="Obraz jest mieszany. Najsilniej odchyla się blok „"+d[0].toLowerCase()+"”, który "+(d[1]>=0?"podnosi":"obniża")+" końcową dyspozycję. Warto odczytać go razem z pozostałymi blokami.";
+  }
+  let ctxRead = hard?"Kontekst wymagający. Ten sam poziom wykonania waży więcej niż w meczu łatwym."
+    : easy?"Kontekst sprzyjający. Słabszy wynik trudniej tłumaczyć trudnością rywalizacji."
+    : "Kontekst neutralny. Nie przemawia mocno w żadną stronę.";
+  return {driver,color,text,ctxRead};
+}
+
+/* ======================================================================
+   GENERATOR DANYCH DEMONSTRACYJNYCH  (deterministyczny)
+   ====================================================================== */
+function mulberry32(a){ return function(){ a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
+let RNG=mulberry32(20260701);
+const rnd=(lo,hi)=>lo+RNG()*(hi-lo);
+const gauss=()=>{ let u=0,v=0; while(u===0)u=RNG(); while(v===0)v=RNG(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+const pick=arr=>arr[Math.floor(RNG()*arr.length)];
+
+function profileState(p, season){
+  const pr=p.profiles[season];
+  return {
+    meta:{ player:p.name, playerId:p.id, position:p.pos, season, opponent:"", venue:"dom" },
+    z_gr:Z_GR,
+    kin:pr.kin.map(([name,xref,sd])=>({name,xref,sd,xmecz:xref})),
+    tt: pr.tt.map(([name,xref,sd])=>({name,xref,sd,xmecz:xref})),
+    sub:EVALUATORS.map(w=>({who:w,score:5})),
+    kon:{przeciwnik:5,warunki:4,stawka:5},
+    weights:{ a:(POS_KIN_WEIGHTS[p.pos]||[1/3,1/3,1/3]).slice(), b:[1/3,1/3,1/3], c:[1/3,1/3,1/3], u:[1/3,1/3,1/3] }
+  };
+}
+
+function buildDemo(){
+  RNG=mulberry32(20260701);
+  const history=[], sandboxes={};
+  ROSTER.forEach(p=>{
+    SEASONS.forEach((season,si)=>{
+      let last=null;
+      for(let m=0;m<N_PER_SEASON;m++){
+        // mikrocykl
+        const konc=+rnd(35,75).toFixed(0), mono=+rnd(1.0,2.2).toFixed(2), dni=Math.round(rnd(5,9));
+        const mdp=+rnd(1,9).toFixed(1), obj=Math.round(rnd(260,440)), rpe=+rnd(5,8).toFixed(1),
+              gest=+rnd(1,2).toFixed(2), strefa=pick(["tlenowa","tlenowa","tlenowa","glikolityczna","fosfagenowa"]);
+        // latentna gotowość w jednostkach SD
+        const R = -0.030*(konc-55) - 0.85*(mono-1.6) + 0.20*(dni-7) + 0.06*(mdp-5) + gauss()*0.40;
+        // stan meczowy zbudowany z profilu + efekt gotowości
+        const st=profileState(p,season);
+        st.meta.opponent="Rywal "+(si*N_PER_SEASON+m+1);
+        st.meta.venue = m%2 ? "wyjazd":"dom";
+        st.kin.forEach((c,i)=>{ const resp=[0.8,1.0,0.9][i]; const extra=(i===2)?(mdp-5)*0.05:0;
+          c.xmecz=+(c.xref + (R*resp + extra + gauss()*0.35)*c.sd).toFixed(2); });
+        const ttShift = R*0.7 - (strefa==="glikolityczna"?0.5:0);   // dip poznawczy po tygodniach glikolitycznych
+        st.tt.forEach(c=>{ c.xmecz=+(c.xref + (ttShift + gauss()*0.4)*c.sd).toFixed(2); });
+        st.sub.forEach(e=>{ e.score=+Math.max(0,Math.min(10, 5 + R*1.6 + gauss()*0.7)).toFixed(1); });
+        st.kon={ przeciwnik:+rnd(3,8).toFixed(1),
+                 warunki:+Math.max(0,Math.min(10, (st.meta.venue==="wyjazd"?5:3)+(7-dni)*0.4+gauss()*0.6)).toFixed(1),
+                 stawka:+rnd(3,8).toFixed(1) };
+        const r=compute(st);
+        const rec={ date:seasonDate(season,m), player:p.name, playerId:p.id, pos:p.pos,
+          season, profileVersion:season, opponent:st.meta.opponent, venue:st.meta.venue,
+          D:+r.D.toFixed(2), SUB:+r.SUB.toFixed(2), KIN:+r.KIN.toFixed(2), TT:+r.TT.toFixed(2), KON:+r.KON.toFixed(2),
+          micro:{dlugosc:dni,dniOdMeczu:dni,objetosc:obj,rpeSredni:rpe,monotonia:mono,gestosc:gest,
+                 koncentracja:konc,ekspozycjaMDP:mdp,strefaEnerg:strefa} };
+        history.push(rec); last=st;
+      }
+      sandboxes[p.id+"|"+season]=JSON.parse(JSON.stringify(last)); // ostatni mecz jako edytowalna piaskownica
+    });
+  });
+  return {history, sandboxes};
+}
+function seasonDate(season,m){
+  const y0=+season.slice(0,4);
+  const months=["08","09","10","11","12","01","02","03","04","05"];
+  const mi=Math.min(months.length-1, Math.floor(m/1.6));
+  const yy = (+months[mi]>=8)? y0 : y0+1;
+  return yy+"-"+months[mi]+"-"+String(3+(m%4)*6).padStart(2,"0");
+}
+
+/* ======================================================================
+   STAN INTERFEJSU
+   ====================================================================== */
+const DEMO = buildDemo();
+let ui = { player:ROSTER[0].id, season:SEASONS[SEASONS.length-1] };
+let S  = JSON.parse(JSON.stringify(DEMO.sandboxes[ui.player+"|"+ui.season]));
+let step="profil";
+let af = { player:"all", season:"all", target:"D" };
+
+const el=id=>document.getElementById(id);
+function loadActive(){ S=JSON.parse(JSON.stringify(DEMO.sandboxes[ui.player+"|"+ui.season])); }
+function currentPlayer(){ return ROSTER.find(p=>p.id===ui.player); }
+
+/* ======================================================================
+   ENGINE — render
+   ====================================================================== */
+function demoBar(){
+  const pOpts=ROSTER.map(p=>`<option value="${p.id}" ${p.id===ui.player?'selected':''}>${p.name} · ${p.pos}</option>`).join("");
+  const sOpts=SEASONS.map(s=>`<option value="${s}" ${s===ui.season?'selected':''}>${s}</option>`).join("");
+  return `<div class="demobar">
+    <span class="tagd">Tryb demonstracyjny</span>
+    <div class="sel">Zawodnik <select onchange="selPlayer(this.value)">${pOpts}</select></div>
+    <div class="sel">Sezon <select onchange="selSeason(this.value)">${sOpts}</select></div>
+    <span class="spacer"></span>
+    <button class="btn sm" onclick="resetSandbox()">Reset naszego meczu</button>
+  </div>`;
+}
+const lockCard=(txt)=>`<div class="lockcard"><h4><span class="lock">🔒</span> Nasza konfiguracja</h4>
+  <p>${txt} Zmianę pod Wasz klub, na przykład inne kategorie, wagi zależne od pozycji, granicę odchylenia czy trwałą, wieloletnią bazę zespołu, uzgadniamy kontaktem.</p>
+  <div class="cta"><a class="btn sm primary" href="mailto:${SUPPORT_EMAIL}?subject=Dyspozycja%20startowa%20-%20wdrozenie">Napisz do nas</a></div></div>`;
+
+function catTable(list,key,editable){
+  const ed=new Set(editable||[]);
+  const cell=(c,i,f,label,val)=> ed.has(f)
+    ? `<div class="field"><label>${label}</label><input class="num" type="number" step="any" value="${val}" oninput="upd('${key}',${i},'${f}',this.value)"></div>`
+    : `<div class="field"><label>${label}</label><div class="rov mono">${fmtNum(val)}</div></div>`;
+  const nameCell=(c,i)=> ed.has('name')
+    ? `<div class="field"><input type="text" value="${escapeAttr(c.name)}" oninput="upd('${key}',${i},'name',this.value)"></div>`
+    : `<div class="field"><div class="rov name">${escapeHtml(c.name)}</div></div>`;
+  const rows=list.map((c,i)=>{
+    const s=catScore(c,S.z_gr||Z_GR);
+    const col=s.score>=5?"var(--good)":(s.score>=3.5?"var(--mid)":"var(--low)");
+    return `<div class="catrow">
+      ${nameCell(c,i)}
+      ${cell(c,i,'xref','Xref (typowy)',c.xref)}
+      ${cell(c,i,'sd','SD (rozrzut)',c.sd)}
+      ${cell(c,i,'xmecz','Xmecz',c.xmecz)}
+      <div class="scorepill" style="color:${col}">${s.degenerate?"—":s.score.toFixed(1)}</div>
+    </div>`;
+  }).join("");
+  return `<div class="grid-cats">
+    <div class="catrow head"><div class="lbl">Kategoria</div><div class="lbl">Wartość typowa</div><div class="lbl">Rozproszenie</div><div class="lbl">Ten mecz</div><div class="lbl" style="text-align:center">Ocena</div></div>
+    ${rows}</div>`;
+}
+
+function renderPanel(){
+  let h=demoBar();
+
+  if(step==="profil"){
+    h+=`<div class="p-head"><h2>Profil zawodnika</h2></div>
+    <p class="p-desc">Profil to prywatna skala zawodnika. Wartość typowa wyznacza środek (5 punktów), rozproszenie mówi, jak duże odchylenie uznajemy za wyraźne. W pokazie profil jest nasz i pochodzi z sezonu ${ui.season}.</p>
+    <div class="card"><div class="c-head"><h3>${escapeHtml(currentPlayer().name)} · ${currentPlayer().pos} · sezon ${ui.season}</h3></div>
+      <p class="c-note">Profil kinematyczny (KIN)</p>${catTable(S.kin,'kin',[])}
+      <div class="divider"></div>
+      <p class="c-note">Profil techniczno-taktyczny (TT), dobrany do pozycji ${currentPlayer().pos}</p>${catTable(S.tt,'tt',[])}
+      ${lockCard("Kategorie i wartości profilu są ustawione przez nas i różnią się między sezonami, bo zawodnik się zmienia.")}
+    </div>`;
+  }
+
+  if(step==="mecz"){
+    h+=`<div class="p-head"><h2>Dane meczowe</h2></div>
+    <p class="p-desc">To jest część, którą możesz swobodnie zmieniać. Wpisz inne wartości i zobacz po prawej, jak dyspozycja reaguje na żywo. Odnoszą się do profilu zawodnika, więc 5 oznacza mecz dla niego typowy.</p>
+    <div class="card"><div class="c-head"><h3>Kinematyka — ten mecz</h3></div>${catTable(S.kin,'kin',['xmecz'])}</div>
+    <div class="card"><div class="c-head"><h3>Technika i taktyka — ten mecz</h3></div>${catTable(S.tt,'tt',['xmecz'])}</div>`;
+  }
+
+  if(step==="sztab"){
+    const rows=S.sub.map((e,i)=>`<div class="evalrow">
+      <div class="rov name">${escapeHtml(e.who)}</div>
+      <input class="num" type="number" min="0" max="10" step="0.5" value="${e.score}" oninput="updSub(${i},this.value)"></div>`).join("");
+    h+=`<div class="p-head"><h2>Ocena sztabu</h2><span class="code">SUB</span></div>
+    <p class="p-desc">Każdy oceniający daje notę 0–10, gdzie 0 to występ skrajnie słaby, 5 przeciętny, 10 wybitny. Liczymy zwykłą średnią. Noty możesz zmieniać, skład oceniających jest nasz.</p>
+    <div class="card"><div class="c-head"><h3>Oceniający</h3></div>
+      <div class="evalrow" style="color:var(--faint);font-size:12px;font-family:var(--mono)"><div>KTO</div><div>NOTA 0–10</div></div>
+      ${rows}
+      ${lockCard("Skład oceniających i sposób uśredniania są ustawione przez nas.")}
+    </div>`;
+  }
+
+  if(step==="kontekst"){
+    const s=(k,label,desc)=>`<div class="slider-row">
+      <label>${label}<div style="font-size:11.5px;color:var(--faint)">${desc}</div></label>
+      <input type="range" min="0" max="10" step="0.5" value="${S.kon[k]}" oninput="setKon('${k}',this.value,this)">
+      <span class="v">${Number(S.kon[k]).toFixed(1)}</span></div>`;
+    h+=`<div class="p-head"><h2>Kontekst meczu</h2><span class="code">KON</span></div>
+    <p class="p-desc">Kontekst opisuje trudność warunków, nie jakość gry. 0 to bardzo sprzyjający, 10 skrajnie wymagający. Nie podnosi ani nie obniża dyspozycji, nadaje jej znaczenie. Suwaki możesz przestawiać.</p>
+    <div class="card"><div class="c-head"><h3>Trudność warunków</h3></div>
+      ${s('przeciwnik','Poziom i dyspozycja przeciwnika','Ogólna trudność sportowa zadania')}
+      ${s('warunki','Warunki meczu i terminarz','Dom lub wyjazd, podróż, dni od poprzedniego meczu')}
+      ${s('stawka','Stan zespołu i stawka spotkania','Absencje, rotacja, presja wyniku')}
+    </div>`;
+  }
+
+  if(step==="mikrocykl"){
+    const num=(k,label,desc)=>`<div class="field"><label>${label}${desc?`<div style="font-weight:400;font-size:11px;color:var(--faint)">${desc}</div>`:''}</label>
+      <input class="num" type="number" step="any" value="${S.micro?S.micro[k]:demoMicro()[k]}" oninput="setMicro('${k}',this.value)"></div>`;
+    if(!S.micro) S.micro=demoMicro();
+    h+=`<div class="p-head"><h2>Mikrocykl przed meczem</h2></div>
+    <p class="p-desc">Cechy tygodnia poprzedzającego spotkanie. To one stają się zmiennymi wyjaśniającymi w analizie. W naszej bazie każdy z ${DEMO.history.length} meczów ma zapisany taki komplet cech.</p>
+    <div class="card"><div class="c-head"><h3>Obciążenie i struktura</h3></div>
+      <div class="weights">
+        ${num('dlugosc','Długość mikrocyklu','dni')}
+        ${num('dniOdMeczu','Dni od poprzedniego meczu','')}
+        ${num('objetosc','Całkowita objętość','AU lub minuty')}
+        ${num('rpeSredni','Średnie RPE','jednostek w tygodniu')}
+        ${num('monotonia','Monotonia obciążeń','')}
+        ${num('gestosc','Gęstość jednostek','jednostki na dzień')}
+        ${num('koncentracja','Koncentracja w ostatnich 3 dniach','udział obciążenia w %')}
+        ${num('ekspozycjaMDP','Ekspozycja na wysiłki typu MDP','skala 0–10')}
+        <div class="field"><label>Dominująca strefa energetyczna</label>
+          <select onchange="setMicro('strefaEnerg',this.value)">
+            ${['fosfagenowa','glikolityczna','tlenowa'].map(z=>`<option ${(S.micro.strefaEnerg||'tlenowa')===z?'selected':''}>${z}</option>`).join("")}
+          </select></div>
+      </div>
+      ${lockCard("W pokazie baza jest naszą, kompletną i wieloletnią próbą. Trwałą bazę Waszego klubu, wspólną dla sztabu i backupowaną, uruchamiamy przy wdrożeniu.")}
+    </div>`;
+  }
+
+  if(step==="wagi"){
+    const show=(labels,w,title,note)=>{
+      const n=norm(w);
+      const rows=labels.map((l,i)=>`<div class="field"><label>${l}</label>
+        <div class="rov mono">${(n[i]*100).toFixed(0)}%</div></div>`).join("");
+      return `<div class="card"><div class="c-head"><h3>${title}</h3></div>
+        ${note?`<p class="c-note">${note}</p>`:''}<div class="weights">${rows}</div></div>`;
+    };
+    h+=`<div class="p-head"><h2>Konfiguracja modelu</h2></div>
+    <p class="p-desc">To są nasze wybrane parametry. Domyślnie składowe ważą tyle samo, a wagi wewnątrz KIN zależą od pozycji. Granica odchylenia to dwa odchylenia standardowe. Wszystko poniżej jest tylko do odczytu.</p>
+    <div class="card"><div class="c-head"><h3>Granica odchylenia (z_gr)</h3></div>
+      <p class="c-note">Ile odchyleń standardowych sięga brzeg skali.</p>
+      <div class="rov mono" style="max-width:120px">${Z_GR.toFixed(2)}</div></div>
+    ${show(['SUB','KIN','TT'],S.weights.u,'Wagi dyspozycji surowej (D_surowe)')}
+    ${show([S.kin[0].name,S.kin[1].name,S.kin[2].name],S.weights.a,'Wagi wewnątrz KIN',`Ustawione dla pozycji ${currentPlayer().pos}.`)}
+    ${show([S.tt[0].name,S.tt[1].name,S.tt[2].name],S.weights.b,'Wagi wewnątrz TT')}
+    ${show(['Przeciwnik','Warunki','Stawka'],S.weights.c,'Wagi wewnątrz KON')}
+    ${lockCard("Wagi, granica odchylenia i zestaw kategorii to nasza konfiguracja.")}`;
+  }
+
+  el('panel').innerHTML=h;
+  document.querySelectorAll('.navstep').forEach(n=>n.classList.toggle('active',n.dataset.step===step));
+}
+function demoMicro(){ const b=DEMO.sandboxes[ui.player+"|"+ui.season];
+  // ostatni mecz nie trzyma micro w S (S to stan meczowy), więc bierzemy z ostatniego rekordu historii
+  const recs=DEMO.history.filter(r=>r.playerId===ui.player&&r.season===ui.season);
+  return JSON.parse(JSON.stringify(recs[recs.length-1].micro)); }
+
+/* results rail */
+function meter(name,score,note){
+  const s=Math.max(0,Math.min(10,score)), fc=(s-5)/5, w=Math.abs(fc)*50, left=fc>=0?50:50-w;
+  const col=s>=5?'var(--good)':(s>=3.5?'var(--mid)':'var(--low)');
+  return `<div class="meter"><div class="m-top"><span class="name">${name}</span><span class="sc" style="color:${col}">${s.toFixed(1)}</span></div>
+    <div class="track"><div class="mid"></div><div class="fill" style="left:${left}%;width:${w}%;background:${col}"></div></div>
+    ${note?`<div class="m-sub">${note}</div>`:''}</div>`;
+}
+function renderResults(){
+  const r=compute(), ip=interpret(r);
+  const dcol=r.D>=5?'var(--pitch)':(r.D>=3.5?'var(--mid)':'var(--low)');
+  const konPct=(r.KON/10)*100, konCol=r.KON>6.5?'var(--low)':(r.KON<4?'var(--good)':'var(--ctx)');
+  el('results').innerHTML=`
+    <h3>Dyspozycja startowa</h3>
+    <div class="dispbig"><div class="val" style="color:${dcol}">${r.D.toFixed(1)}<span class="max">/10</span></div>
+      <div class="lbl">${escapeHtml(S.meta.player)} · ${ui.season}</div></div>
+    <div class="divider"></div>
+    ${meter('Ocena sztabu (SUB)',r.SUB)}
+    ${meter('Praca ruchowa (KIN)',r.KIN)}
+    ${meter('Technika i taktyka (TT)',r.TT)}
+    <div class="meter ctx"><div class="m-top"><span class="name">Trudność kontekstu (KON)</span><span class="sc" style="color:${konCol}">${r.KON.toFixed(1)}</span></div>
+      <div class="track"><div class="fill" style="left:0;width:${konPct}%;background:${konCol}"></div></div>
+      <div class="m-sub">0 sprzyjający • 10 skrajnie wymagający</div></div>
+    <div class="divider"></div>
+    <div class="interp"><span class="driver" style="background:${ip.color}22;color:${ip.color}">${ip.driver}</span>
+      <p>${ip.text}</p><div class="ctxread">${ip.ctxRead}</div></div>`;
+}
+function renderEngine(){ renderPanel(); renderResults(); }
+
+/* ======================================================================
+   ANALIZA
+   ====================================================================== */
+const MICRO_FIELDS=[["dlugosc","Długość mikrocyklu"],["dniOdMeczu","Dni od meczu"],["objetosc","Objętość"],
+  ["rpeSredni","Średnie RPE"],["monotonia","Monotonia"],["gestosc","Gęstość jednostek"],
+  ["koncentracja","Koncentracja 3 dni"],["ekspozycjaMDP","Ekspozycja MDP"]];
+function pearson(xs,ys){ const n=xs.length; if(n<3)return null;
+  const mx=mean(xs),my=mean(ys); let sxy=0,sxx=0,syy=0;
+  for(let i=0;i<n;i++){const dx=xs[i]-mx,dy=ys[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+  return (sxx<=0||syy<=0)?null:sxy/Math.sqrt(sxx*syy); }
+
+function filteredHistory(){
+  return DEMO.history.filter(r=>(af.player==="all"||r.playerId===af.player)&&(af.season==="all"||r.season===af.season));
+}
+function renderAnaliza(){
+  const H=filteredHistory(), n=H.length;
+  const pOpts=`<option value="all" ${af.player==='all'?'selected':''}>Wszyscy</option>`+ROSTER.map(p=>`<option value="${p.id}" ${af.player===p.id?'selected':''}>${p.name}</option>`).join("");
+  const sOpts=`<option value="all" ${af.season==='all'?'selected':''}>Wszystkie</option>`+SEASONS.map(s=>`<option value="${s}" ${af.season===s?'selected':''}>${s}</option>`).join("");
+  const tOpts=["D","SUB","KIN","TT"].map(t=>`<option value="${t}" ${af.target===t?'selected':''}>${t}</option>`).join("");
+  const bar=`<div class="filterbar">
+     <div class="sel">Zawodnik <select onchange="setFilter('player',this.value)">${pOpts}</select></div>
+     <div class="sel">Sezon <select onchange="setFilter('season',this.value)">${sOpts}</select></div>
+     <div class="sel">Cel korelacji <select onchange="setFilter('target',this.value)">${tOpts}</select></div>
+     <span style="flex:1"></span>
+     <button class="btn sm" onclick="exportCSV()">Eksport CSV</button>
+     <button class="btn sm" onclick="exportJSON()">Eksport JSON</button></div>`;
+
+  if(n===0){ el('analizaPanel').innerHTML=`<div class="p-head"><h2>Analiza mikrocyklu</h2></div><div class="card">${bar}<p class="c-note" style="margin-top:16px">Brak meczów dla tego filtra.</p></div>`; return; }
+
+  const target=af.target;
+  const Ys=H.map(m=>Number(m[target]));
+  const Ds=H.map(m=>m.D), mD=mean(Ds);
+
+  // wersje profilu w próbie
+  const versions={}; H.forEach(m=>{ versions[m.playerId]=versions[m.playerId]||new Set(); versions[m.playerId].add(m.profileVersion); });
+  const mixed=Object.values(versions).some(s=>s.size>1);
+
+  // poziom 1 — tertyle po D
+  const sorted=[...Ds].sort((a,b)=>a-b), q1=sorted[Math.floor(n/3)], q2=sorted[Math.floor(2*n/3)];
+  const grp=m=> m.D<=q1?'slabe':(m.D>=q2?'dobre':'przecietne');
+  const g={dobre:[],przecietne:[],slabe:[]}; H.forEach(m=>g[grp(m)].push(m));
+  const gAvg=(a,f)=> a.length? mean(a.map(m=>Number(m.micro[f]))):null;
+  const fmt=v=>v==null?'—':(Math.abs(v)>=100?v.toFixed(0):v.toFixed(1));
+  const l1=MICRO_FIELDS.map(([k,lab])=>`<tr><td>${lab}</td><td class="n">${fmt(gAvg(g.dobre,k))}</td><td class="n">${fmt(gAvg(g.przecietne,k))}</td><td class="n">${fmt(gAvg(g.slabe,k))}</td></tr>`).join("");
+
+  // poziom 2 — korelacje
+  const cors=MICRO_FIELDS.map(([k,lab])=>({lab,r:pearson(H.map(m=>Number(m.micro[k])),Ys)})).filter(c=>c.r!=null).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
+  const corBars=cors.map(c=>{ const w=Math.abs(c.r)*100,pos=c.r>=0,col=pos?'var(--good)':'var(--low)';
+    return `<div class="meter" style="margin:10px 0"><div class="m-top"><span class="name">${c.lab}</span><span class="sc" style="color:${col}">r = ${c.r.toFixed(2)}</span></div>
+      <div class="track"><div class="mid"></div><div class="fill" style="${pos?'left:50%':'left:'+(50-w/2)+'%'};width:${w/2}%;background:${col}"></div></div></div>`; }).join("");
+  const zone={}; H.forEach(m=>{ (zone[m.micro.strefaEnerg]=zone[m.micro.strefaEnerg]||[]).push(m.D); });
+  const zoneRows=Object.entries(zone).map(([z,a])=>`<tr><td>${z}</td><td class="n">${a.length}</td><td class="n">${mean(a).toFixed(1)}</td></tr>`).join("");
+
+  // poziom 3 — najniższe D
+  const worst=[...H].sort((a,b)=>a.D-b.D).slice(0,Math.min(6,n));
+  const caseRows=worst.map(m=>`<tr><td>${m.date}</td><td>${escapeHtml(m.player)}</td><td>${escapeHtml(m.opponent)}</td>
+    <td class="n" style="color:var(--low)">${m.D.toFixed(1)}</td><td class="n">${Number(m.micro.koncentracja).toFixed(0)}%</td>
+    <td class="n">${Number(m.micro.monotonia).toFixed(2)}</td><td class="n">${Number(m.micro.dniOdMeczu)}</td><td>${m.micro.strefaEnerg}</td></tr>`).join("");
+
+  let warn,wcol;
+  if(n<8){warn=`Próba jest bardzo mała (${n}). Powiązania są niestabilne i służą tylko za wstępną orientację.`;wcol='var(--low)';}
+  else if(n<15){warn=`Próba jest mała (${n}). Traktuj powiązania jako źródło hipotez, nie rozstrzygnięcia.`;wcol='var(--mid)';}
+  else{warn=`Próba to ${n} meczów. I tak ostrożnie z modelami wieloczynnikowymi. Dla regresji, modeli mieszanych i uczenia maszynowego użyj eksportu i policz to w R lub Pythonie z walidacją.`;wcol='var(--pitch)';}
+  const mixNote = mixed?`<div class="card" style="border-left:3px solid var(--mid)"><div style="font-size:14px"><b>Łączysz sezony liczone różnymi wersjami profilu.</b> Dyspozycja jest liczona względem profilu z danego sezonu, więc porównując lata, sezon traktuj jako zmienną grupującą, a nie mieszaj wprost.</div></div>`:'';
+
+  el('analizaPanel').innerHTML=`
+    <div class="p-head"><h2>Analiza mikrocyklu</h2><span class="code">${target} = f(mikrocykl)</span></div>
+    <p class="p-desc">Zależną jest dyspozycja (lub jej składowa), wyjaśniającymi cechy poprzedzającego tygodnia. Wszystko liczone na naszej wieloletniej próbie demonstracyjnej.</p>
+    <div class="card">${bar}
+      <div class="divider"></div>
+      <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center">
+        <div><div class="mono" style="font-size:30px;font-weight:600">${n}</div><div style="font-size:12.5px;color:var(--muted)">meczów w próbie</div></div>
+        <div><div class="mono" style="font-size:30px;font-weight:600;color:var(--pitch)">${mD.toFixed(1)}</div><div style="font-size:12.5px;color:var(--muted)">średnia dyspozycja</div></div>
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid ${wcol}"><div style="font-size:14px"><b>Uwaga o wielkości próby.</b> ${warn}</div></div>
+    ${mixNote}
+    <div class="card"><div class="c-head"><h3>Poziom 1 — mapa warunków</h3></div>
+      <p class="c-note">Średni profil mikrocyklu w meczach dobrych, przeciętnych i słabych (tertyle dyspozycji). Grupy: ${g.dobre.length} / ${g.przecietne.length} / ${g.slabe.length}.</p>
+      <table class="atable"><tr><th>Cecha mikrocyklu</th><th>Dobre</th><th>Przeciętne</th><th>Słabe</th></tr>${l1}</table></div>
+    <div class="card"><div class="c-head"><h3>Poziom 2 — powiązania z ${target}</h3></div>
+      <p class="c-note">Korelacja Pearsona każdej cechy tygodnia z ${target}. W prawo związek dodatni, w lewo ujemny.</p>${corBars}
+      <div class="divider"></div><p class="c-note">Średnia dyspozycja według strefy energetycznej:</p>
+      <table class="atable"><tr><th>Strefa</th><th>Mecze</th><th>Średnia D</th></tr>${zoneRows}</table></div>
+    <div class="card"><div class="c-head"><h3>Poziom 3 — analiza przypadków</h3></div>
+      <p class="c-note">Mecze o najniższej dyspozycji zestawione z cechami poprzedzającego mikrocyklu.</p>
+      <table class="atable"><tr><th>Data</th><th>Zawodnik</th><th>Rywal</th><th>D</th><th>Konc.</th><th>Monot.</th><th>Dni</th><th>Strefa</th></tr>${caseRows}</table></div>
+    <div class="card"><div class="c-head"><h3>Cała próba</h3></div>
+      <table class="atable"><tr><th>Data</th><th>Zawodnik</th><th>Sezon</th><th>D</th><th>SUB</th><th>KIN</th><th>TT</th></tr>
+      ${H.slice().sort((a,b)=>a.date<b.date?-1:1).map(m=>`<tr><td>${m.date}</td><td>${escapeHtml(m.player)}</td><td>${m.season}</td><td class="n">${m.D.toFixed(1)}</td><td class="n">${m.SUB.toFixed(1)}</td><td class="n">${m.KIN.toFixed(1)}</td><td class="n">${m.TT.toFixed(1)}</td></tr>`).join("")}</table>
+      ${lockCard("To nasza próba demonstracyjna. Regresję wieloraką, uogólnione modele liniowe, modele z efektami mieszanymi i uczenie maszynowe z walidacją przygotowujemy na Waszym rzeczywistym zbiorze.")}</div>`;
+}
+
+/* ======================================================================
+   HANDLERY
+   ====================================================================== */
+function upd(key,i,field,val){ S[key][i][field]= field==='name'?val:Number(val); renderResults(); if(field!=='xmecz') renderPanel(); }
+function updSub(i,v){ S.sub[i].score=Number(v); renderResults(); }
+function setKon(k,v,e){ S.kon[k]=Number(v); e.parentElement.querySelector('.v').textContent=Number(v).toFixed(1); renderResults(); }
+function setMicro(k,v){ if(!S.micro)S.micro=demoMicro(); S.micro[k]=(k==='strefaEnerg')?v:Number(v); }
+function selPlayer(v){ ui.player=v; loadActive(); renderEngine(); }
+function selSeason(v){ ui.season=v; loadActive(); renderEngine(); }
+function resetSandbox(){ loadActive(); renderEngine(); toast('Przywrócono nasz mecz'); }
+function setFilter(k,v){ af[k]=v; renderAnaliza(); }
+
+/* eksport */
+function exportCSV(){
+  const H=filteredHistory();
+  const cols=['date','player','pos','season','profileVersion','opponent','venue','D','SUB','KIN','TT','KON',
+    'dlugosc','dniOdMeczu','objetosc','rpeSredni','monotonia','gestosc','koncentracja','ekspozycjaMDP','strefaEnerg'];
+  const esc=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const rows=H.map(m=>[m.date,m.player,m.pos,m.season,m.profileVersion,m.opponent,m.venue,m.D,m.SUB,m.KIN,m.TT,m.KON,
+    m.micro.dlugosc,m.micro.dniOdMeczu,m.micro.objetosc,m.micro.rpeSredni,m.micro.monotonia,m.micro.gestosc,
+    m.micro.koncentracja,m.micro.ekspozycjaMDP,m.micro.strefaEnerg].map(esc).join(','));
+  download('dyspozycja_dataset.csv','text/csv;charset=utf-8', cols.join(',')+'\n'+rows.join('\n'));
+  toast('Wyeksportowano CSV');
+}
+function exportJSON(){ download('dyspozycja_demo.json','application/json', JSON.stringify({config:{Z_GR,SEASONS,roster:ROSTER},history:DEMO.history},null,2)); toast('Wyeksportowano JSON'); }
+function download(name,type,data){ const b=new Blob([data],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); }
+
+function printReport(){
+  const r=compute(), ip=interpret(r), w=window.open('','_blank');
+  w.document.write(`<html><head><meta charset="utf-8"><title>Raport dyspozycji</title>
+    <style>body{font-family:Inter,system-ui,sans-serif;max-width:640px;margin:40px auto;color:#16211B}
+    .big{font-size:46px;font-weight:700;color:#1B5E3F}table{width:100%;border-collapse:collapse;margin:16px 0}
+    td{padding:7px 4px;border-bottom:1px solid #eee}td.n{text-align:right;font-weight:600}
+    .box{background:#F2F4EC;border:1px solid #DCE2D6;border-radius:10px;padding:14px 16px;font-size:14px}</style></head>
+    <body><h1>Dyspozycja startowa — ${escapeHtml(S.meta.player)}</h1>
+    <div style="color:#5B6A61">${ui.season} • ${escapeHtml(S.meta.opponent||'—')} • ${S.meta.venue}</div>
+    <div class="big">${r.D.toFixed(1)} <span style="font-size:18px;color:#8A968D">/10</span></div>
+    <table><tr><td>Ocena sztabu (SUB)</td><td class="n">${r.SUB.toFixed(1)}</td></tr>
+    <tr><td>Praca ruchowa (KIN)</td><td class="n">${r.KIN.toFixed(1)}</td></tr>
+    <tr><td>Technika i taktyka (TT)</td><td class="n">${r.TT.toFixed(1)}</td></tr>
+    <tr><td>Trudność kontekstu (KON)</td><td class="n">${r.KON.toFixed(1)}</td></tr></table>
+    <div class="box"><b>${ip.driver}</b><br>${ip.text}<br><br><span style="color:#5B6A61">${ip.ctxRead}</span></div>
+    <p style="color:#8A968D;font-size:12px;margin-top:24px">Wersja demonstracyjna • z_gr = ${Z_GR}</p></body></html>`);
+  w.document.close(); w.print();
+}
+
+/* widoki */
+function hideAll(){ el('landing').style.display='none'; el('engine').classList.remove('on'); el('analiza').classList.remove('on'); }
+function showLanding(){ hideAll(); el('landing').style.display='block'; window.scrollTo(0,0); }
+function showEngine(){ hideAll(); el('engine').classList.add('on'); renderEngine(); window.scrollTo(0,0); }
+function showAnaliza(){ hideAll(); el('analiza').classList.add('on'); renderAnaliza(); window.scrollTo(0,0); }
+function goStep(s){ step=s; renderEngine(); }
+
+/* utils */
+function fmtNum(v){ const n=Number(v); return isFinite(n)? (Number.isInteger(n)?n:(+n.toFixed(2))) : v; }
+function escapeAttr(s){ return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(m){ const t=el('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
+
+document.getElementById('contactLandingBtn').addEventListener('click',()=>{ location.href=`mailto:${SUPPORT_EMAIL}?subject=Dyspozycja%20startowa%20-%20wdrozenie`; });
+</script>
+</body>
+</html>
